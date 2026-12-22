@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Справочник электрика</title>
+<meta name="description" content="Офлайн-справочник электрика: ПУЭ, кабели, автоматы, заземление, расчёты.">
+<meta name="theme-color" content="#0A0D13">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Электрика">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" id="appleIcon" sizes="180x180" href="icon.svg">
+<style>
+:root{
+  --bg:#0A0D13;--bg2:#0E1219;--surface:#131926;--surface2:#182031;--overlay:#1C2536;
+  --line:rgba(255,176,0,.16);--line2:rgba(148,163,190,.15);
+  --text:#EDF1F8;--muted:#9AA6BC;--faint:#6B7690;
+  --amber:#FFB000;--amber2:#FFD34D;--blue:#3B82F6;--cyan:#22D3EE;--copper:#E0762E;
+  --green:#7BE04A;--red:#FF5A5A;--violet:#A78BFA;
+  --ok:#4ADE80;--warn:#FFB000;--danger:#FF5A5A;--info:#38BDF8;
+  --r:18px;--top:56px;--dock:74px;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Inter,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scrollbar-color:var(--amber) #10151f;scrollbar-width:thin;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font:15px/1.5 var(--sans);min-height:100dvh;overflow-x:hidden}
+body.lock{overflow:hidden}
+::selection{background:rgba(255,176,0,.32)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#0d1119}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--amber),var(--copper));border-radius:8px;border:2px solid #0d1119}
+::-webkit-scrollbar-thumb:hover{background:var(--amber2)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px;border-radius:8px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--text)}
+mark{background:rgba(255,176,0,.3);color:var(--amber2);border-radius:3px;padding:0 2px}
+.bg-grid,.bg-glow,.bg-grain{position:fixed;inset:0;z-index:0;pointer-events:none}
+.bg-grid{background-image:linear-gradient(rgba(59,130,246,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(59,130,246,.055) 1px,transparent 1px);background-size:34px 34px;-webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000,transparent 78%);mask-image:radial-gradient(ellipse at 50% 0%,#000,transparent 78%)}
+.bg-glow{background:radial-gradient(620px 420px at 10% -6%,rgba(255,176,0,.15),transparent 62%),radial-gradient(720px 520px at 96% 102%,rgba(59,130,246,.13),transparent 62%),radial-gradient(400px 300px at 80% 12%,rgba(224,118,46,.07),transparent 60%)}
+.bg-grain{opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E")}
+.hazard{height:8px;border-radius:4px;background:repeating-linear-gradient(45deg,var(--amber) 0 14px,#0d0f14 14px 28px)}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;background:rgba(10,13,19,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--line2)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--amber2),var(--copper));box-shadow:0 0 18px rgba(255,176,0,.35);flex:none}
+.logo svg{width:20px;height:20px}
+.brand b{font-size:14.5px;letter-spacing:.2px;white-space:nowrap}
+.brand small{display:block;font-size:10px;color:var(--muted);letter-spacing:.6px;text-transform:uppercase}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:6px 10px;border-radius:999px;border:1px solid var(--line2);background:var(--surface);white-space:nowrap}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.pill.warn .dot{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+.pill.warn{color:var(--amber2);border-color:var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:12px;font-weight:700;font-size:14px;background:linear-gradient(135deg,var(--amber2),var(--amber));color:#171104;box-shadow:0 4px 18px rgba(255,176,0,.28);transition:transform .15s,box-shadow .2s,filter .2s}
+.btn:hover{filter:brightness(1.06);box-shadow:0 6px 24px rgba(255,176,0,.4)}
+.btn:active{transform:scale(.965)}
+.btn.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--line2);box-shadow:none}
+.btn.ghost:hover{border-color:var(--line);box-shadow:0 0 14px rgba(255,176,0,.12)}
+.btn.danger{color:var(--danger);border-color:rgba(255,90,90,.35)}
+.btn.small{padding:8px 12px;font-size:13px;border-radius:10px}
+.btn svg{width:16px;height:16px}
+.install-btn{padding:8px 12px;font-size:12.5px}
+main{position:relative;z-index:1;max-width:1060px;margin:0 auto;padding:calc(var(--top) + env(safe-area-inset-top) + 20px) 16px calc(var(--dock) + env(safe-area-inset-bottom) + 30px)}
+.panel{display:none}
+.panel.active{display:block}
+.rise{animation:rise .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*55ms)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card{background:linear-gradient(180deg,var(--surface),var(--bg2));border:1px solid var(--line2);border-radius:var(--r);padding:16px;transition:border-color .2s,transform .2s,box-shadow .25s}
+.card:hover{border-color:rgba(255,176,0,.35);box-shadow:0 8px 30px rgba(0,0,0,.35),0 0 0 1px rgba(255,176,0,.06)}
+.sec-h{display:flex;align-items:center;gap:10px;margin:26px 0 12px}
+.sec-h::before{content:"";width:22px;height:8px;border-radius:3px;background:repeating-linear-gradient(45deg,var(--amber) 0 6px,#0d0f14 6px 12px)}
+.sec-h h2{font-size:13px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);font-weight:700}
+.sec-h .count{margin-left:auto;font-size:12px;color:var(--faint);font-family:var(--mono)}
+.hero{position:relative;overflow:hidden;padding:20px}
+.hero .hazard{margin:-16px -16px 16px}
+.hero .wm{position:absolute;right:-24px;top:-18px;width:190px;height:190px;opacity:.07;transform:rotate(12deg);pointer-events:none}
+.hero h1{font-size:26px;font-weight:800;letter-spacing:-.3px}
+.hero p{color:var(--muted);margin-top:6px;max-width:52ch}
+.stats{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.stat{flex:1;min-width:90px;background:var(--surface2);border:1px solid var(--line2);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font:800 22px/1.1 var(--mono);color:var(--amber2)}
+.stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.qbtn{display:flex;align-items:center;gap:10px;text-align:left;padding:13px 14px;border-radius:14px;background:var(--surface2);border:1px solid var(--line2);font-weight:600;font-size:13.5px;transition:.2s}
+.qbtn:hover{border-color:var(--line);transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.qbtn:active{transform:scale(.97)}
+.qbtn .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:rgba(255,176,0,.12);color:var(--amber)}
+.qbtn .ic svg{width:18px;height:18px}
+.qbtn small{display:block;color:var(--muted);font-weight:500;font-size:11px}
+.grid{display:grid;gap:12px}
+.hscroll{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity}
+.hscroll>*{scroll-snap-align:start;flex:0 0 240px}
+.art-mini{cursor:pointer;border-left:3px solid var(--cc,var(--amber))}
+.art-mini h3{font-size:14px;margin:8px 0 4px}
+.art-mini p{font-size:12px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cat-chip{display:inline-flex;align-items:center;font-size:10.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:4px 9px;border-radius:999px;color:var(--cc,var(--amber));background:rgba(255,255,255,.04);border:1px solid var(--line2);background:color-mix(in srgb,var(--cc,var(--amber)) 12%,transparent);border-color:color-mix(in srgb,var(--cc,var(--amber)) 40%,transparent)}
+.cat-chip.small{font-size:9.5px;padding:3px 7px}
+.toolbar{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.search{position:relative}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--faint);pointer-events:none}
+.search input{width:100%;padding:12px 38px 12px 38px;font-size:16px;background:#0D1220;border:1px solid var(--line2);border-radius:13px;transition:.2s}
+.search input:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,176,0,.15)}
+.search .clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;color:var(--faint);display:grid;place-items:center}
+.search .clear:hover{color:var(--text);background:var(--surface2)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chip{flex:none;padding:8px 13px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--muted);background:var(--surface);border:1px solid var(--line2);transition:.18s}
+.chip:hover{color:var(--text);border-color:var(--line)}
+.chip.on{background:linear-gradient(135deg,var(--amber2),var(--amber));color:#171104;border-color:transparent;box-shadow:0 3px 14px rgba(255,176,0,.3)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.select{padding:10px 12px;font-size:14px;background:#0D1220;border:1px solid var(--line2);border-radius:12px;cursor:pointer}
+.select:focus{outline:none;border-color:var(--amber)}
+.list{display:grid;gap:12px}
+.art-card{cursor:pointer;border-left:3px solid var(--cc,var(--amber));position:relative}
+.art-card:active{transform:scale(.99)}
+.art-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.art-card h3{font-size:16px;font-weight:700}
+.art-card>p{color:var(--muted);font-size:13px;margin-top:5px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tag{font-size:10.5px;color:var(--faint);background:var(--surface2);border:1px solid var(--line2);padding:3px 8px;border-radius:999px;font-family:var(--mono)}
+.star{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--faint);transition:.18s;flex:none}
+.star:hover{color:var(--amber2);background:rgba(255,176,0,.1)}
+.star svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+.star.on{color:var(--amber)}
+.star.on svg{fill:var(--amber);stroke:var(--amber);filter:drop-shadow(0 0 6px rgba(255,176,0,.6))}
+.empty{text-align:center;padding:44px 16px;color:var(--muted)}
+.empty svg{width:42px;height:42px;color:var(--faint);margin-bottom:10px}
+.empty p{margin-bottom:14px}
+.seg{display:flex;gap:3px;background:#0D1220;border:1px solid var(--line2);border-radius:13px;padding:3px}
+.seg button{flex:1;padding:9px 8px;border-radius:10px;font-size:13px;font-weight:600;color:var(--muted);transition:.18s;white-space:nowrap}
+.seg button.on{background:linear-gradient(135deg,var(--amber2),var(--amber));color:#171104;box-shadow:0 2px 12px rgba(255,176,0,.3)}
+.subseg{margin-bottom:16px}
+.subpanel{display:none}
+.subpanel.active{display:block}
+.calc-grid{display:grid;gap:14px}
+.field{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
+.field label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;display:flex;justify-content:space-between;align-items:baseline}
+.field label output{font-family:var(--mono);color:var(--amber2);font-size:13px;text-transform:none}
+.field input[type=text],.field input[type=number],.field textarea,.field select{width:100%;padding:12px;font-size:16px;background:#0D1220;border:1px solid var(--line2);border-radius:12px;transition:.2s}
+.field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,176,0,.15)}
+.field textarea{resize:vertical;min-height:110px}
+.num{width:96px;padding:9px 10px;font-size:16px;font-family:var(--mono);background:#0D1220;border:1px solid var(--line2);border-radius:10px;text-align:right}
+.num:focus{outline:none;border-color:var(--amber)}
+.range-row{display:flex;align-items:center;gap:12px}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:28px;background:transparent;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--amber) 0 var(--p),#232c40 var(--p) 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--amber);margin-top:-8px;box-shadow:0 0 12px rgba(255,176,0,.55);cursor:grab}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#232c40}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--amber2),var(--amber))}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--amber);box-shadow:0 0 12px rgba(255,176,0,.55)}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.preset{padding:7px 11px;border-radius:999px;font-size:12px;font-weight:600;color:var(--muted);background:var(--surface2);border:1px solid var(--line2);transition:.18s}
+.preset:hover{color:var(--text);border-color:var(--line)}
+.preset.on{color:var(--amber2);border-color:var(--line);background:rgba(255,176,0,.1)}
+.result{position:relative;overflow:hidden}
+.result .hazard{margin:-16px -16px 14px;height:6px}
+.big{font:800 46px/1 var(--mono);color:var(--amber2);text-shadow:0 0 24px rgba(255,176,0,.35);letter-spacing:-1px}
+.big small{font-size:18px;color:var(--muted);font-weight:600;margin-left:6px;text-shadow:none}
+.verdict{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:700;border:1px solid}
+.verdict.ok{color:var(--ok);border-color:rgba(74,222,128,.4);background:rgba(74,222,128,.1)}
+.verdict.warn{color:var(--warn);border-color:rgba(255,176,0,.4);background:rgba(255,176,0,.1)}
+.verdict.danger{color:var(--danger);border-color:rgba(255,90,90,.4);background:rgba(255,90,90,.1)}
+.verdict.info{color:var(--info);border-color:rgba(56,189,248,.4);background:rgba(56,189,248,.1)}
+.kv{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.kv .k{flex:1;min-width:120px;background:var(--surface2);border:1px solid var(--line2);border-radius:12px;padding:10px 12px}
+.kv .k span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;display:block}
+.kv .k b{font:700 16px var(--mono);color:var(--text)}
+.kv .k b.amber{color:var(--amber2)}
+.formula{margin-top:14px;font:13px/1.6 var(--mono);color:#B9C6E0;background:#0D1220;border:1px solid var(--line2);border-radius:12px;padding:11px 13px;overflow-x:auto}
+.formula b{color:var(--amber2)}
+.note-line{font-size:12px;color:var(--faint);margin-top:10px}
+.calc-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line2);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:460px}
+th{font-size:10.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);text-align:left;padding:11px 13px;background:var(--surface2);border-bottom:1px solid var(--line2);white-space:nowrap}
+td{padding:11px 13px;border-bottom:1px solid rgba(148,163,190,.08)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(255,176,0,.05)}
+td.num,th.num{font-family:var(--mono);text-align:right}
+td.hl{color:var(--amber2);font-weight:700}
+.swatch{display:inline-block;width:26px;height:15px;border-radius:4px;border:1px solid var(--line2);vertical-align:middle;margin-right:8px}
+.swatch.pe{background:repeating-linear-gradient(45deg,var(--green) 0 7px,var(--amber) 7px 14px)}
+.note-card h3{font-size:15.5px}
+.note-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.note-actions{display:flex;gap:4px;flex:none}
+.icon-btn{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:var(--faint);transition:.18s}
+.icon-btn:hover{color:var(--text);background:var(--surface2)}
+.icon-btn.del:hover{color:var(--danger);background:rgba(255,90,90,.1)}
+.icon-btn svg{width:16px;height:16px}
+.note-body{color:var(--muted);font-size:13px;margin-top:6px;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.note-meta{display:flex;align-items:center;gap:8px;margin-top:12px}
+.note-meta time{font-size:11px;color:var(--faint);font-family:var(--mono);margin-left:auto}
+.tip-card{display:flex;gap:12px;align-items:flex-start;border-left:3px solid var(--cyan)}
+.tip-card .ic{width:36px;height:36px;border-radius:10px;background:rgba(34,211,238,.12);color:var(--cyan);display:grid;place-items:center;flex:none}
+.tip-card .ic svg{width:18px;height:18px}
+.tip-card b{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--cyan)}
+.tip-card p{font-size:13.5px;color:var(--text);margin-top:4px}
+.quiz .q{font-size:15px;font-weight:700;margin-bottom:12px}
+.qopt{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:12px;background:var(--surface2);border:1px solid var(--line2);margin-bottom:8px;font-size:14px;font-weight:600;transition:.18s}
+.qopt:hover:not(:disabled){border-color:var(--line);transform:translateX(3px)}
+.qopt:disabled{cursor:default;opacity:.55}
+.qopt.correct{border-color:rgba(74,222,128,.6);background:rgba(74,222,128,.12);color:var(--ok);opacity:1}
+.qopt.wrong{border-color:rgba(255,90,90,.6);background:rgba(255,90,90,.12);color:var(--danger);opacity:1}
+.qexp{font-size:13px;color:var(--muted);background:#0D1220;border:1px solid var(--line2);border-radius:12px;padding:11px 13px;margin:6px 0 12px}
+.dock{position:fixed;z-index:50;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(10,13,19,.86);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--line2);padding:6px 6px calc(env(safe-area-inset-bottom) + 6px)}
+.d-item{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;border-radius:14px;color:var(--faint);font-size:10.5px;font-weight:600;transition:.2s;position:relative}
+.d-item svg{width:22px;height:22px}
+.d-item.on{color:var(--amber2)}
+.d-item.on svg{filter:drop-shadow(0 0 8px rgba(255,176,0,.7))}
+.d-item.on::after{content:"";position:absolute;top:2px;width:16px;height:3px;border-radius:2px;background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.d-item:active{transform:scale(.92)}
+.drawer{position:fixed;inset:0;z-index:100;visibility:hidden;pointer-events:none}
+.drawer.open{visibility:visible;pointer-events:auto}
+.scrim{position:absolute;inset:0;background:rgba(4,6,10,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;transition:opacity .3s}
+.drawer.open .scrim{opacity:1}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:88dvh;overflow-y:auto;background:linear-gradient(180deg,var(--overlay),var(--bg2));border:1px solid var(--line2);border-bottom:0;border-radius:24px 24px 0 0;padding:14px 20px calc(env(safe-area-inset-bottom) + 24px);transform:translateY(105%);transition:transform .38s cubic-bezier(.2,.8,.2,1);box-shadow:0 -20px 60px rgba(0,0,0,.5)}
+.drawer.open .sheet{transform:none}
+.sheet::before{content:"";display:block;width:42px;height:4px;border-radius:2px;background:var(--line2);margin:0 auto 14px}
+.d-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.d-actions{display:flex;gap:6px;align-items:center}
+.d-close{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--muted);background:var(--surface2);border:1px solid var(--line2)}
+.d-close:hover{color:var(--text);border-color:var(--line)}
+.d-close svg{width:16px;height:16px}
+.d-title{font-size:21px;font-weight:800;letter-spacing:-.2px;margin-bottom:8px}
+.blocks{margin-top:14px;display:flex;flex-direction:column;gap:12px}
+.blocks p{color:#C6CEDD;font-size:14px}
+.blocks .f{font:13.5px/1.6 var(--mono);color:var(--cyan);background:#0D1220;border:1px solid var(--line2);border-left:3px solid var(--cyan);border-radius:10px;padding:11px 13px;overflow-x:auto}
+.blocks ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+.blocks li{position:relative;padding-left:20px;color:#C6CEDD;font-size:14px}
+.blocks li::before{content:"";position:absolute;left:2px;top:8px;width:8px;height:8px;border-radius:2px;background:repeating-linear-gradient(45deg,var(--amber) 0 3px,#0d0f14 3px 6px)}
+.blocks .warn{display:flex;gap:10px;font-size:13.5px;color:var(--amber2);background:rgba(255,176,0,.08);border:1px solid var(--line);border-radius:12px;padding:12px 13px}
+.blocks .warn svg{width:18px;height:18px;flex:none;margin-top:1px}
+.d-foot{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.steps{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.step{display:flex;gap:12px;align-items:flex-start}
+.step .n{width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,var(--amber2),var(--amber));color:#171104;font-weight:800;display:grid;place-items:center;flex:none;font-size:13px}
+.step p{font-size:14px;color:#C6CEDD}
+.toast{position:fixed;z-index:110;left:50%;bottom:calc(var(--dock) + env(safe-area-inset-bottom) + 18px);transform:translate(-50%,20px);display:flex;align-items:center;gap:14px;background:var(--overlay);border:1px solid rgba(255,176,0,.35);border-radius:14px;padding:12px 16px;box-shadow:0 12px 40px rgba(0,0,0,.5),0 0 20px rgba(255,176,0,.1);opacity:0;visibility:hidden;transition:.3s;max-width:calc(100vw - 32px)}
+.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.toast span{font-size:13.5px;font-weight:600}
+.toast button{color:var(--amber2);font-weight:800;font-size:13px;padding:4px 6px;border-radius:8px;white-space:nowrap}
+.toast button:hover{background:rgba(255,176,0,.12)}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(min-width:760px){
+  .sheet{left:auto;top:0;bottom:0;right:0;width:min(560px,100%);max-height:none;border-radius:0;border:0;border-left:1px solid var(--line2);transform:translateX(105%);padding-top:24px}
+  .sheet::before{display:none}
+  .drawer.open .sheet{transform:none}
+  .g2{grid-template-columns:1fr 1fr}
+  .calc-grid{grid-template-columns:1.1fr .9fr;align-items:start}
+  .calc-grid .result{position:sticky;top:calc(var(--top) + 24px)}
+  .dock{left:50%;right:auto;transform:translateX(-50%);bottom:18px;width:min(560px,calc(100% - 32px));border-radius:22px;border:1px solid var(--line2);box-shadow:0 16px 50px rgba(0,0,0,.55);padding:6px}
+  .toast{bottom:110px}
+  main{padding-bottom:130px}
+}
+@media(min-width:960px){.g3{grid-template-columns:repeat(3,1fr)}.hero h1{font-size:30px}}
+@media(max-width:380px){.install-btn span{display:none}.brand small{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div><div class="bg-glow"></div><div class="bg-grain"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="#171104"><path d="M13.5 2 5 13.2h5L8.6 22 19 9.6h-5.4z"/></svg></div>
+    <div><b>Справочник электрика</b><small>ПУЭ · кабели · расчёты</small></div>
+  </div>
+  <div class="top-right">
+    <span class="pill" id="netPill"><span class="dot"></span><span id="netText">Онлайн</span></span>
+    <button class="btn small install-btn" id="installBtn" data-action="install"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>Установить</span></button>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- HOME -->
+  <section class="panel" id="panel-home">
+    <div class="card hero rise" style="--i:0">
+      <div class="hazard"></div>
+      <svg class="wm" viewBox="0 0 24 24" fill="var(--amber)"><path d="M13.5 2 5 13.2h5L8.6 22 19 9.6h-5.4z"/></svg>
+      <h1>Всё под рукой, даже без сети</h1>
+      <p>ПУЭ, сечения, автоматы, заземление и живые расчёты — работает офлайн после первой загрузки.</p>
+      <div class="stats" id="homeStats"></div>
+      <div class="qgrid">
+        <button class="qbtn" data-action="goto" data-tab="calc" data-sub="cur"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13.5 2 5 13.2h5L8.6 22 19 9.6h-5.4z"/></svg></span><span>Ток по мощности<small>кВт → А + автомат</small></span></button>
+        <button class="qbtn" data-action="goto" data-tab="calc" data-sub="sec"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></span><span>Подбор сечения<small>по току нагрузки</small></span></button>
+        <button class="qbtn" data-action="goto" data-tab="ref" data-cat="ПУЭ"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span><span>Разделы ПУЭ<small>ключевые требования</small></span></button>
+        <button class="qbtn" data-action="goto" data-tab="calc" data-sub="drop"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span>Падение U<small>длина линии, %</small></span></button>
+      </div>
+    </div>
+    <div class="sec-h rise" style="--i:1"><h2>Совет дня</h2></div>
+    <div class="card tip-card rise" style="--i:2"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><div><b>Практика</b><p id="homeTip"></p></div></div>
+    <div class="sec-h rise" style="--i:3"><h2>Избранное</h2><span class="count" id="favCount"></span></div>
+    <div class="hscroll rise" style="--i:4" id="homeFavs"></div>
+    <div class="sec-h rise" style="--i:5"><h2>Проверь себя</h2></div>
+    <div class="card quiz rise" style="--i:6" id="homeQuiz"></div>
+    <div class="sec-h rise" style="--i:7"><h2>Последние заметки</h2></div>
+    <div class="list g2 rise" style="--i:8" id="homeNotes"></div>
+  </section>
+
+  <!-- REFERENCE -->
+  <section class="panel" id="panel-ref">
+    <div class="toolbar">
+      <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="refSearch" type="text" placeholder="Поиск: автомат, сечение, УЗО, заземление…" autocomplete="off"><button class="clear" data-action="clear-ref" aria-label="Очистить">✕</button></div>
+      <div class="chips" id="refChips"></div>
+      <div class="row"><select class="select" id="refSort"><option value="rel">По разделам</option><option value="az">По алфавиту</option><option value="fav">Сначала избранные</option></select><span class="count" id="refCount" style="margin-left:auto;font-size:12px;color:var(--faint);font-family:var(--mono)"></span></div>
+    </div>
+    <div class="list g2" id="refList"></div>
+  </section>
+
+  <!-- CALCULATORS -->
+  <section class="panel" id="panel-calc">
+    <div class="seg subseg" id="calcSeg">
+      <button data-action="calc-sub" data-sub="cur" class="on">Ток</button>
+      <button data-action="calc-sub" data-sub="drop">Падение U</button>
+      <button data-action="calc-sub" data-sub="sec">Сечение</button>
+      <button data-action="calc-sub" data-sub="pow">Мощность</button>
+    </div>
+
+    <div class="subpanel active" id="calc-cur">
+      <div class="calc-grid">
+        <div class="card">
+          <div class="field"><label>Мощность нагрузки <output id="curPo">5 кВт</output></label>
+            <div class="range-row"><input type="range" id="curP" data-calc="cur" data-key="p" data-twin="curPn" min="0.5" max="30" step="0.1" value="5"><input class="num" type="number" id="curPn" data-calc="cur" data-key="p" data-twin="curP" min="0.5" max="30" step="0.1" value="5"></div>
+          </div>
+          <div class="field"><label>Сеть</label>
+            <div class="seg"><button data-action="seg" data-calc="cur" data-key="ph" data-v="1" data-group="cur-ph" class="on">1 фаза · 230 В</button><button data-action="seg" data-calc="cur" data-key="ph" data-v="3" data-group="cur-ph">3 фазы · 400 В</button></div>
+          </div>
+          <div class="field"><label>cosφ <output id="curCo">0.95</output></label>
+            <div class="range-row"><input type="range" id="curC" data-calc="cur" data-key="cos" data-twin="curCn" min="0.5" max="1" step="0.01" value="0.95"><input class="num" type="number" id="curCn" data-calc="cur" data-key="cos" data-twin="curC" min="0.5" max="1" step="0.01" value="0.95"></div>
+            <div class="presets"><button class="preset" data-action="cos" data-calc="cur" data-v="1">ТЭН · 1.0</button><button class="preset on" data-action="cos" data-calc="cur" data-v="0.95">LED · 0.95</button><button class="preset" data-action="cos" data-calc="cur" data-v="0.85">Двигатель · 0.85</button></div>
+          </div>
+        </div>
+        <div class="card result">
+          <div class="hazard"></div>
+          <div class="big"><span id="curI">0</span><small>А</small></div>
+          <div class="verdict info" id="curV">Расчётный ток · <span id="curU">230 В</span></div>
+          <div class="kv"><div class="k"><span>Автомат</span><b class="amber" id="curBreaker">—</b></div><div class="k"><span>Кабель (Cu, скрыто)</span><b id="curCable">—</b></div></div>
+          <div class="formula" id="curFormula"></div>
+          <p class="note-line">Номинал автомата ≥ расчётного тока; сечение подбирается под автомат, чтобы защита защищала кабель.</p>
+          <div class="calc-actions"><button class="btn small" data-action="copy" data-calc="cur">Скопировать</button><button class="btn small ghost" data-action="reset" data-calc="cur">Сброс</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="subpanel" id="calc-drop">
+      <div class="calc-grid">
+        <div class="card">
+	  <div class="field"><label>Ток <output id="dropIo">16 А</output></label><div class="range-row"><input type="range" id="dropI" data-calc="drop" data-key="i" data-twin="dropIn" min="1" max="100" step="1" value="16"><input class="num" type="number" id="dropIn" data-calc="drop" data-key="i" data-twin="dropI" min="1" max="100" value="16"></div></div>
+          <div class="field"><label>Длина линии <output id="dropLo">30 м</output></label><div class="range-row"><input type="range" id="dropL" data-calc="drop" data-key="l" data-twin="dropLn" min="1" max="200" step="1" value="30"><input class="num" type="number" id="dropLn" data-calc="drop" data-key="l" data-twin="dropL" min="1" max="200" value="30"></div></div>
+          <div class="field"><label>Сечение</label><select class="select" id="dropS" data-calc="drop" data-key="s" style="width:100%"><option value="1.5">1.5 мм²</option><option value="2.5" selected>2.5 мм²</option><option value="4">4 мм²</option><option value="6">6 мм²</option><option value="10">10 мм²</option><option value="16">16 мм²</option><option value="25">25 мм²</option><option value="35">35 мм²</option></select></div>
+          <div class="field"><label>Материал</label><div class="seg"><button data-action="seg" data-calc="drop" data-key="mat" data-v="cu" data-group="drop-mat" class="on">Медь</button><button data-action="seg" data-calc="drop" data-key="mat" data-v="al" data-group="drop-mat">Алюминий</button></div></div>
+          <div class="field"><label>Сеть</label><div class="seg"><button data-action="seg" data-calc="drop" data-key="ph" data-v="1" data-group="drop-ph" class="on">1 фаза · 230 В</button><button data-action="seg" data-calc="drop" data-key="ph" data-v="3" data-group="drop-ph">3 фазы · 400 В</button></div></div>
+        </div>
+        <div class="card result">
+          <div class="hazard"></div>
+          <div class="big"><span id="dropV">0</span><small>В</small></div>
+          <div class="verdict ok" id="dropVerdict">В норме</div>
+          <div class="kv"><div class="k"><span>Падение</span><b class="amber" id="dropPct">0%</b></div><div class="k"><span>Напряжение</span><b id="dropU">230 В</b></div></div>
+          <div class="formula" id="dropFormula"></div>
+          <p class="note-line">ρ: медь 0.0175, алюминий 0.028 Ом·мм²/м. Ориентир: ≤3% — отлично, ≤5% — допустимо.</p>
+          <div class="calc-actions"><button class="btn small" data-action="copy" data-calc="drop">Скопировать</button><button class="btn small ghost" data-action="reset" data-calc="drop">Сброс</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="subpanel" id="calc-sec">
+      <div class="calc-grid">
+        <div class="card">
+          <div class="field"><label>Расчётный ток <output id="secIo">25 А</output></label><div class="range-row"><input type="range" id="secI" data-calc="sec" data-key="i" data-twin="secIn" min="1" max="140" step="1" value="25"><input class="num" type="number" id="secIn" data-calc="sec" data-key="i" data-twin="secI" min="1" max="140" value="25"></div></div>
+          <div class="field"><label>Материал</label><div class="seg"><button data-action="seg" data-calc="sec" data-key="mat" data-v="cu" data-group="sec-mat" class="on">Медь</button><button data-action="seg" data-calc="sec" data-key="mat" data-v="al" data-group="sec-mat">Алюминий</button></div></div>
+          <div class="field"><label>Прокладка</label><div class="seg"><button data-action="seg" data-calc="sec" data-key="lay" data-v="hide" data-group="sec-lay" class="on">Скрытая</button><button data-action="seg" data-calc="sec" data-key="lay" data-v="open" data-group="sec-lay">Открытая</button></div></div>
+        </div>
+        <div class="card result">
+          <div class="hazard"></div>
+          <div class="big"><span id="secVal">—</span></div>
+          <div class="verdict ok" id="secVerdict">Подобрано по току</div>
+	  <div class="kv"><div class="k"><span>Автомат</span><b class="amber" id="secBreaker">—</b></div><div class="k"><span>Допустимый ток</span><b id="secAmp">—</b></div></div>
+          <p class="note-line" id="secNote"></p>
+          <div class="calc-actions"><button class="btn small" data-action="copy" data-calc="sec">Скопировать</button><button class="btn small ghost" data-action="reset" data-calc="sec">Сброс</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="subpanel" id="calc-pow">
+      <div class="calc-grid">
+        <div class="card">
+          <div class="field"><label>Ток <output id="powIo">16 А</output></label><div class="range-row"><input type="range" id="powI" data-calc="pow" data-key="i" data-twin="powIn" min="1" max="125" step="1" value="16"><input class="num" type="number" id="powIn" data-calc="pow" data-key="i" data-twin="powI" min="1" max="125" value="16"></div></div>
+          <div class="field"><label>cosφ <output id="powCo">0.95</output></label><div class="range-row"><input type="range" id="powC" data-calc="pow" data-key="cos" data-twin="powCn" min="0.5" max="1" step="0.01" value="0.95"><input class="num" type="number" id="powCn" data-calc="pow" data-key="cos" data-twin="powC" min="0.5" max="1" step="0.01" value="0.95"></div>
+            <div class="presets"><button class="preset" data-action="cos" data-calc="pow" data-v="1">ТЭН · 1.0</button><button class="preset on" data-action="cos" data-calc="pow" data-v="0.95">LED · 0.95</button><button class="preset" data-action="cos" data-calc="pow" data-v="0.85">Двигатель · 0.85</button></div>
+          </div>
+          <div class="field"><label>Сеть</label><div class="seg"><button data-action="seg" data-calc="pow" data-key="ph" data-v="1" data-group="pow-ph" class="on">1 фаза · 230 В</button><button data-action="seg" data-calc="pow" data-key="ph" data-v="3" data-group="pow-ph">3 фазы · 400 В</button></div></div>
+        </div>
+        <div class="card result">
+          <div class="hazard"></div>
+          <div class="big"><span id="powVal">0</span><small>кВт</small></div>
+          <div class="verdict info">Активная мощность · <span id="powU">230 В</span></div>
+          <div class="formula" id="powFormula"></div>
+          <div class="calc-actions"><button class="btn small" data-action="copy" data-calc="pow">Скопировать</button><button class="btn small ghost" data-action="reset" data-calc="pow">Сброс</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TABLES -->
+  <section class="panel" id="panel-tables">
+    <div class="seg subseg">
+      <button data-action="table-sub" data-sub="amp" class="on">Токи кабелей</button>
+      <button data-action="table-sub" data-sub="brk">Автоматы</button>
+      <button data-action="table-sub" data-sub="color">Цвета жил</button>
+      <button data-action="table-sub" data-sub="ip">IP</button>
+    </div>
+    <div class="subpanel active" id="tbl-amp">
+      <div class="toolbar">
+        <div class="row">
+          <div class="seg" style="flex:1"><button data-action="seg" data-calc="amp" data-key="mat" data-v="cu" data-group="amp-mat" class="on">Медь</button><button data-action="seg" data-calc="amp" data-key="mat" data-v="al" data-group="amp-mat">Алюминий</button></div>
+          <div class="seg" style="flex:1"><button data-action="seg" data-calc="amp" data-key="lay" data-v="hide" data-group="amp-lay" class="on">Скрыто</button><button data-action="seg" data-calc="amp" data-key="lay" data-v="open" data-group="amp-lay">Открыто</button></div>
+        </div>
+        <div class="row">
+          <div class="search" style="flex:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="ampSearch" type="text" placeholder="Сечение, напр. 2.5" autocomplete="off"></div>
+	  <select class="select" id="ampSort"><option value="sec-asc">Сечение ↑</option><option value="sec-desc">Сечение ↓</option><option value="amp-asc">Ток ↑</option><option value="amp-desc">Ток ↓</option></select>
+        </div>
+      </div>
+      <div class="tbl-wrap"><table><thead><tr><th>S, мм²</th><th class="num">Доп. ток, А</th><th class="num">Автомат</th><th>Типично</th></tr></thead><tbody id="ampBody"></tbody></table></div>
+      <p class="note-line">Справочные значения для бытовых кабелей. Точные таблицы — ПУЭ 7, гл. 1.3. Для длинных линий проверяй падение напряжения.</p>
+    </div>
+    <div class="subpanel" id="tbl-brk"><div class="tbl-wrap"><table><thead><tr><th class="num">Номинал</th><th>Кривая</th><th>Применение</th></tr></thead><tbody id="brkBody"></tbody></table></div><p class="note-line">B: 3–5·In — свет и длинные линии. C: 5–10·In — быт и розетки. D: 10–20·In — двигатели и пусковые токи.</p></div>
+    <div class="subpanel" id="tbl-color"><div class="tbl-wrap"><table><thead><tr><th>Жила</th><th>Назначение</th><th>Цвет</th></tr></thead><tbody id="colorBody"></tbody></table></div><p class="note-line">Жёлто-зелёный и голубой нельзя использовать для фаз. Нехватку цветов маркируй термоусадкой с обеих сторон.</p></div>
+    <div class="subpanel" id="tbl-ip"><div class="tbl-wrap"><table><thead><tr><th>IP</th><th>Твёрдые частицы</th><th>Вода</th><th>Где применять</th></tr></thead><tbody id="ipBody"></tbody></table></div></div>
+  </section>
+
+  <!-- NOTES -->
+  <section class="panel" id="panel-notes">
+    <div class="toolbar">
+      <div class="row">
+        <div class="search" style="flex:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="noteSearch" type="text" placeholder="Поиск по заметкам…" autocomplete="off"></div>
+        <button class="btn small" data-action="note-new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Заметка</button>
+      </div>
+      <div class="row"><select class="select" id="noteSort"><option value="new">Сначала новые</option><option value="old">Сначала старые</option><option value="az">По алфавиту</option></select><span class="count" id="noteCount" style="margin-left:auto;font-size:12px;color:var(--faint);font-family:var(--mono)"></span></div>
+    </div>
+    <div class="list g2" id="noteList"></div>
+  </section>
+</main>
+
+<nav class="dock">
+  <button class="d-item on" data-action="tab" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>Главная</button>
+  <button class="d-item" data-action="tab" data-tab="ref"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Справочник</button>
+  <button class="d-item" data-action="tab" data-tab="calc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/></svg>Расчёт</button>
+  <button class="d-item" data-action="tab" data-tab="tables"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>Таблицы</button>
+  <button class="d-item" data-action="tab" data-tab="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Заметки</button>
+</nav>
+
+<div class="drawer" id="drawer"><div class="scrim" data-action="close-drawer"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"><span id="toastMsg"></span><button id="toastAct" hidden></button></div>
+
+<script>
+"use strict";
+/* ---------- data ---------- */
+const CATC={"ПУЭ":"--amber","Кабели":"--copper","Автоматы":"--blue","Заземление":"--green","Формулы":"--cyan","Безопасность":"--red","Монтаж":"--violet"};
+const CATS=Object.keys(CATC);
+const ARTICLES=[
+{id:"pue-section",cat:"ПУЭ",title:"Выбор сечения по току (ПУЭ 7)",tags:["пуэ","сечение","ток","нагрузка"],ex:"Сечение жилы выбирают по допустимому длительному току, а автомат защищает именно кабель.",body:[
+{t:"p",x:"По ПУЭ 7 (гл. 1.3) допустимый длительный ток жилы должен быть не меньше расчётного тока нагрузки. Расчётный ток находят по мощности с учётом cosφ и числа фаз."},
+{t:"f",x:"I = P / (U · cosφ) — 1 фаза;  I = P / (√3 · U · cosφ) — 3 фазы"},
+{t:"p",x:"Практическое правило для меди (скрытая прокладка): 1.5 мм² → автомат 10 А (свет), 2.5 мм² → 16 А (розетки), 4 мм² → 25 А, 6 мм² → 32 А, 10 мм² → 50 А."},
+{t:"warn",x:"Автомат защищает кабель, а не прибор. Номинал автомата не должен превышать допустимый ток кабеля."}]},
+{id:"breaker-curves",cat:"Автоматы",title:"Автоматы: номиналы и кривые B / C / D",tags:["автомат","кривая","защита","номинал"],ex:"Стандартный ряд: 6–125 А. Кривая B — свет, C — быт и розетки, D — двигатели и пусковые токи.",body:[
+{t:"p",x:"Стандартные номиналы: 6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125 А. Тепловой расцепитель защищает от перегрузки, электромагнитный — от короткого замыкания."},
+{t:"list",x:["B: отсечка 3–5·In — освещение, длинные линии с малым током КЗ.","C: 5–10·In — розеточные группы, бытовая техника.","D: 10–20·In — двигатели, трансформаторы, большие пусковые токи."]},
+{t:"p",x:"Для квартиры почти всегда достаточно кривой C. Номинал подбирают под сечение кабеля, а не «с запасом побольше»."}]},
+{id:"uzo",cat:"Автоматы",title:"УЗО и дифавтоматы: 10 / 30 / 100 / 300 мА",tags:["узо","дифавтомат","утечка","защита"],ex:"30 мА — розеточные группы, 10 мА — влажные зоны, 100–300 мА — противопожарная защита.",body:[
+{t:"list",x:["10 мА — ванная, душевая, детская, отдельные влажные линии.","30 мА — все розеточные группы и кухонная техника.","100–300 мА — вводное противопожарное УЗО (селективное, тип S)."]},
+{t:"p",x:"Дифавтомат = автомат + УЗО в одном корпусе. Экономит место, но при срабатывании нужно различать перегрузку и утечку — смотри индикацию модели."},
+{t:"warn",x:"УЗО не защищает от перегрузки и КЗ — перед ним всегда нужен автомат, либо используй дифавтомат."}]},
+{id:"cable-amp",cat:"Кабели",title:"Допустимые токи кабелей: медь и алюминий",tags:["кабель","ток","сечение","медь","алюминий"],ex:"Справочные значения длительных токов для открытой и скрытой прокладки.",body:[
+{t:"p",x:"Значения зависят от способа прокладки, числа жил и температуры. Ниже — ориентир для наиболее распространённых бытовых кабелей; точные таблицы — ПУЭ 7, табл. 1.3.4–1.3.7."},
+{t:"table",head:["S, мм²","Cu открыто, А","Cu скрыто, А","Al открыто, А","Al скрыто, А"],rows:[["1.5","23","19","—","—"],["2.5","30","25","24","20"],["4","41","35","32","27"],["6","50","42","39","34"],["10","70","60","55","50"],["16","90","80","70","60"]]},
+{t:"warn",x:"Для длинных линий дополнительно проверяй падение напряжения — сечение может потребоваться больше, чем по току."}]},
+{id:"cable-marks",cat:"Кабели",title:"Марки кабелей: ВВГнг, NYM, ПВС, СИП",tags:["кабель","ввг","nym","пвс","сип","марка"],ex:"Что чем прокладывают: стационарная проводка, гибкие подключения, воздушный ввод.",body:[
+{t:"list",x:["ВВГнг-LS — медный, ПВХ, не распространяет горение, малое дымообразование. Основной для квартирной проводки.","NYM — круглый медный аналог ВВГ, удобен в монтаже, для сухих и влажных помещений.","ПВС — гибкий многопроволочный, для удлинителей и подключения техники; не для стационарной скрытой проводки.","СИП — самонесущий изолированный, алюминиевый, для воздушного ввода в дом."]},
+{t:"p",x:"Для квартиры: свет — ВВГнг-LS 3×1.5, розетки — 3×2.5, плита — 3×4/6, ввод — по расчёту. Трёхфазные группы — 5 жил."}]},
+{id:"wire-colors",cat:"Кабели",title:"Цветовая маркировка жил",tags:["цвет","маркировка","n","pe","фаза"],ex:"N — голубой, PE — жёлто-зелёный, фазы — коричневый / чёрный / серый.",body:[
+{t:"table",head:["Жила","Назначение","Цвет"],rows:[["N","Рабочий ноль","Голубой"],["PE","Защитный проводник","Жёлто-зелёный"],["L1","Фаза A","Коричневый"],["L2","Фаза B","Чёрный"],["L3","Фаза C","Серый"]]},
+{t:"warn",x:"Жёлто-зелёный и голубой нельзя использовать для фаз. Если в кабеле не хватает цветов — маркируй термоусадкой/бирками с обеих сторон."}]},
+{id:"ground-systems",cat:"Заземление",title:"Системы заземления: TN-C, TN-S, TN-C-S, TT",tags:["заземление","tn","tt","pen","зануление"],ex:"Как устроены системы и где обязательно УЗО.",body:[
+{t:"list",x:["TN-C — N и PE совмещены в PEN (старый фонд). В новых сетях не применяется.","TN-S — N и PE раздельны по всей сети. Самый безопасный вариант.","TN-C-S — PEN разделяют на вводе (ГЗШ) с повторным заземлением. Массовая современная схема.","TT — открытые части заземлены на местный заземлитель, независимый от сети. УЗО обязательно."]},
+{t:"warn",x:"В TN-C нельзя «занулять» корпуса розеток отдельно без разделения PEN — это опасно при обрыве нуля."}]},
+{id:"ground-res",cat:"Заземление",title:"Сопротивление заземлителя",tags:["заземление","сопротивление","ом","измерение"],ex:"Ориентиры: 4 Ом для нейтрали 380/220 В, 30 Ом для повторного заземления PEN.",body:[
+{t:"p",x:"По ПУЭ 1.7: сопротивление заземлителя нейтрали источника 380/220 В — не более 4 Ом. Повторное заземление PEN на вводе — не более 30 Ом."},
+{t:"p",x:"Измеряют измерителем сопротивления заземления (трёх-/четырёхпроводная схема) или клещами для контуров. Простой мультиметр для этого не подходит."},
+{t:"warn",x:"Значения справочные. Для проекта и приёмки сверяйся с актуальной редакцией ПУЭ и техусловиями."}]},
+{id:"volt-drop",cat:"Формулы",title:"Падение напряжения: расчёт и нормы",tags:["падение","напряжение","формула","длина"],ex:"ΔU = 2·I·L·ρ/S для однофазной линии; для трёхфазной — √3 вместо 2.",body:[
+{t:"f",x:"ΔU = k · I · L · ρ / S,  где k = 2 (1ф) или √3 (3ф); ρ: Cu 0.0175, Al 0.028 Ом·мм²/м"},
+{t:"p",x:"Процент падения: ΔU% = ΔU / U · 100. Для внутренних сетей обычно держат ≤ 5%, для чувствительной техники — ≤ 3%."},
+{t:"p",x:"Пример: 16 А, 30 м, медь 2.5 мм², 230 В → ΔU ≈ 6.7 В ≈ 2.9% — норма."}]},
+{id:"power-current",cat:"Формулы",title:"Мощность и ток: 1-я и 3-я фазы",tags:["мощность","ток","cosφ","формула"],ex:"I = P/(U·cosφ) и I = P/(√3·U·cosφ). Типовые cosφ нагрузок.",body:[
+{t:"f",x:"P = U · I · cosφ (1ф);  P = √3 · U · I · cosφ (3ф)"},
+{t:"list",x:["ТЭН, лампы накаливания: cosφ ≈ 1.","LED-драйверы, бытовая электроника: 0.9–0.95.","Двигатели, компрессоры: 0.8–0.85.","Сварочные трансформаторы: 0.5–0.7."]},
+{t:"p",x:"Быстрая оценка: 1 кВт при 230 В ≈ 4.5 А; при 400 В (3ф) ≈ 1.5 А на фазу."}]},
+{id:"ip",cat:"Монтаж",title:"Степени защиты IP",tags:["ip","защита","влага","пыль","улица"],ex:"IP44 — брызги, IP65 — струи, IP67/68 — погружение.",body:[
+{t:"table",head:["IP","Твёрдые частицы","Вода","Где применять"],rows:[["IP20","Крупные","Нет","Сухие помещения, щиты"],["IP44","> 1 мм","Брызги","Санузел, кухня"],["IP54","Пыль огранич.","Брызги","Гараж, навес"],["IP65","Пыленепрониц.","Струи","Улица, мойка"],["IP67","Пыленепрониц.","Кратковр. погруж.","Насосы, приямок"],["IP68","Пыленепрониц.","Длит. погруж.","Под водой"]]},
+{t:"p",x:"Первая цифра — от пыли/прикосновения, вторая — от воды. Для уличных розеток минимум IP44, лучше IP54–IP65 с крышкой."}]},
+{id:"safety",cat:"Безопасность",title:"Порядок безопасных работ до 1000 В",tags:["безопасность","наряд","плакат","указатель","сиз"],ex:"Отключи → вывеси плакат → проверь отсутствие напряжения → заземли → работай.",body:[
+{t:"list",x:["Отключи коммутационный аппарат и исключи ошибочное включение.","Вывеси плакат «Не включать! Работают люди».","Проверь отсутствие напряжения указателем (исправность указателя — до и после).","Установи переносное заземление там, где может появиться напряжение.","Используй СИЗ: диэлектрические перчатки, коврик, инструмент с изоляцией."]},
+{t:"warn",x:"«Проверка по искре» и индикаторная отвёртка — не доказательство отсутствия напряжения. Только двухполюсный указатель."}]},
+{id:"connections",cat:"Монтаж",title:"Соединения жил: клеммы, гильзы, пайка",tags:["соединение","wago","гильза","скрутка","медь","алюминий"],ex:"Скрутка — только с пропайкой/сваркой/опрессовкой. Cu+Al — только через клеммы/гильзы.",body:[
+{t:"p",x:"По ПУЭ 2.1.21 соединения выполняют опрессовкой, сваркой, пайкой или сжимами (клеммы). «Голая» скрутка без дополнительной фиксации не допускается."},
+{t:"list",x:["Wago 222/2273 — быстро и надёжно для света/розеток, ток до 24–32 А по серии.","Гильзы ГМЛ + опрессовка — для магистралей и больших сечений.","Пайка/сварка — классика для скруток в распредкоробках."]},
+{t:"warn",x:"Медь и алюминий напрямую не скручивай — гальваническая пара окисляется и греется. Только клеммы/гильзы с пастой."}]},
+{id:"routing",cat:"Монтаж",title:"Прокладка кабеля и штробление",tags:["штроба","прокладка","зоны","гофра"],ex:"Вертикально над розетками, горизонтально под потолком; без диагоналей.",body:[
+{t:"list",x:["Горизонтальные трассы — на 150–200 мм ниже потолка.","Вертикальные спуски — строго над розеткой/выключателем.","Отступ от газопровода — не менее 400 мм.","В штробе — гофра/труба; кабель фиксируют, штукатурят без пустот."]},
+{t:"warn",x:"Диагональная прокладка запрещена: потом невозможно предсказать трассу при сверлении. Фотографируй трассы до штукатурки."}]},
+{id:"uzip",cat:"Монтаж",title:"УЗИП: защита от импульсных перенапряжений",tags:["узип","молния","гроза","защита","класс"],ex:"Тип 1 — на вводе, тип 2 — в щите, тип 3 — у техники.",body:[
+{t:"list",x:["Тип 1 (класс I) — на вводе, особенно при воздушной линии и молниезащите.","Тип 2 (класс II) — в распределительном щите, основная защита.","Тип 3 (класс III) — рядом с чувствительной техникой."]},
+{t:"p",x:"УЗИП работает только при наличии рабочего PE/заземления. В TN-C без разделения PEN полноценную защиту не сделать."}]},
+{id:"selectivity",cat:"Автоматы",title:"Селективность защит",tags:["селективность","щит","номинал","отключение"],ex:"Вышестоящий автомат — минимум на 2 ступени выше, чтобы отключалась только повреждённая линия.",body:[
+{t:"p",x:"Селективность — когда при КЗ/перегрузке отключается только повреждённая линия, а ввод остаётся под напряжением."},
+{t:"list",x:["Разница номиналов вышестоящего и нижестоящего — минимум 2 ступени (например, 16 А → 40 А).","Для вводного УЗО — селективный тип S с выдержкой времени.","В быту полной селективности по КЗ часто нет — это нормально, важнее защита кабеля."]}]}
+];
+const AMP={cu:{open:[[1.5,23],[2.5,30],[4,41],[6,50],[10,70],[16,90],[25,115],[35,140]],hide:[[1.5,19],[2.5,25],[4,35],[6,42],[10,60],[16,80],[25,100],[35,125]]},al:{open:[[2.5,24],[4,32],[6,39],[10,55],[16,70],[25,90],[35,110]],hide:[[2.5,20],[4,27],[6,34],[10,50],[16,60],[25,80],[35,95]]}};
+const BRK_BY_SEC={1.5:10,2.5:16,4:25,6:32,10:50,16:63,25:80,35:100};
+const USE_BY_SEC={1.5:"Освещение",2.5:"Розетки",4:"Плита, водонагреватель",6:"Духовой шкаф, малый ввод",10:"Ввод квартиры",16:"Ввод, магистрали",25:"Магистраль",35:"Магистраль"};
+const STANDARDS=[6,10,16,20,25,32,40,50,63,80,100,125];
+const BRK_ROWS=[[6,"B / C","Освещение, малые группы"],[10,"B / C","Освещение, кабель 1.5 мм²"],[16,"C","Розетки, 2.5 мм²"],[20,"C","Розетки кухни, 2.5–4 мм²"],[25,"C","Плита, 4 мм²"],[32,"C","Духовой шкаф / ввод, 6 мм²"],[40,"C / D","Ввод, 10 мм²"],[50,"C / D","Ввод, 10–16 мм²"],[63,"C / D","Ввод, 16 мм²"],[80,"D","Магистраль 25 мм²"],[100,"D","Магистраль 35 мм²"]];
+const COLOR_ROWS=[["N","Рабочий ноль","Голубой","#38BDF8"],["PE","Защитный проводник","Жёлто-зелёный","pe"],["L1","Фаза A","Коричневый","#8B5A2B"],["L2","Фаза B","Чёрный","#1c1f26"],["L3","Фаза C","Серый","#8a93a5"]];
+const IP_ROWS=[["IP20","Крупные частицы","Нет","Сухие помещения, щиты"],["IP44","> 1 мм","Брызги","Санузел, кухня"],["IP54","Пыль ограниченно","Брызги","Гараж, навес"],["IP65","Пыленепроницаемо","Струи","Улица, мойка"],["IP67","Пыленепроницаемо","Кратковр. погружение","Насосы, приямок"],["IP68","Пыленепроницаемо","Длительное погружение","Под водой"]];
+const QUIZ=[
+{q:"Какого цвета изоляция PE-проводника?",o:["Голубой","Жёлто-зелёный","Коричневый"],a:1,e:"PE — жёлто-зелёный, N — голубой, фазы — коричневый/чёрный/серый."},
+{q:"Автомат для розеточной группы, медь 2.5 мм² (скрыто)?",o:["10 А","16 А","25 А"],a:1,e:"2.5 мм² медь скрыто ≈ 25 А допустимый; стандартная розеточная группа — 16 А."},
+{q:"УЗО для ванной комнаты?",o:["300 мА","100 мА","10 мА"],a:2,e:"Влажные зоны — 10 мА; розеточные группы — 30 мА; вводное противопожарное — 100–300 мА."},
+{q:"cosφ у ТЭНа (нагреватель)?",o:["≈ 1","≈ 0.8","≈ 0.5"],a:0,e:"Активная нагрузка (ТЭН, лампа накаливания) имеет cosφ ≈ 1."},
+{q:"Что нельзя соединять прямой скруткой?",o:["Медь с медью","Алюминий с алюминием","Медь с алюминием"],a:2,e:"Cu+Al — гальваническая пара: окисляется и греется. Только клеммы/гильзы."},
+{q:"Рекомендуемое падение напряжения во внутренней сети?",o:["≤ 5%","≤ 15%","≤ 25%"],a:0,e:"Обычно держат ≤5%, для чувствительной техники ≤3%."}];
+const TIPS=["Перед работой проверь отсутствие напряжения указателем, а не «по искре».","Автомат защищает кабель, а не прибор: номинал подбирают под сечение.","УЗО 30 мА — на все розеточные группы; 10 мА — ванная и детская.","Медь с алюминием соединяй только через клеммы или гильзы.","Подписывай группы в щите сразу — через год скажешь себе спасибо.","Запас сечения 20–30% дешевле переделки штробы.","Фотографируй трассы кабеля до штукатурки — спасёт при сверлении."];
+const DEF={cur:{p:5,cos:.95,ph:1},drop:{i:16,l:30,s:2.5,mat:"cu",ph:1},sec:{i:25,mat:"cu",lay:"hide"},pow:{i:16,cos:.95,ph:1}};
+/* ---------- state ---------- */
+const state={tab:"home",ref:{q:"",cat:"all",sort:"rel"},notesQ:"",notesSort:"new",amp:{mat:"cu",lay:"hide",sort:"sec-asc",q:""},calcSub:"cur",tableSub:"amp",favs:new Set(),notes:[],editing:null,undo:null,toastCb:null,toastTimer:null,quiz:{i:Math.floor(Math.random()*QUIZ.length),answered:false},swReady:false};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const fmt=(n,d)=>Number(n).toLocaleString("ru-RU",{minimumFractionDigits:d,maximumFractionDigits:d});
+const cc=cat=>`var(${CATC[cat]||"--amber"})`;
+function load(){try{const f=localStorage.getItem("elek_favs_v1"),n=localStorage.getItem("elek_notes_v1");if(f)state.favs=new Set(JSON.parse(f));else state.favs=new Set(["pue-section","breaker-curves"]);if(n)state.notes=JSON.parse(n);else{const now=Date.now();state.notes=[{id:"n1",title:"Объект: кухня",body:"Розетки — ВВГнг 3×2.5, автомат 16 А. Проверить затяжку клемм через месяц.",cat:"Монтаж",createdAt:now-1728e5,updatedAt:now-1728e5},{id:"n2",title:"Купить материалы",body:"Гофра 20 мм — 30 м, Wago 222 — 20 шт, изолента, клипсы.",cat:"",createdAt:now-864e5,updatedAt:now-864e5},{id:"n3",title:"Санузел",body:"УЗО 10 мА на стиральную машину. Полотенцесушитель — отдельная линия 3×2.5.",cat:"Безопасность",createdAt:now-18e6,updatedAt:now-18e6}];save();}}catch(e){}}
+function save(){try{localStorage.setItem("elek_favs_v1",JSON.stringify([...state.favs]));localStorage.setItem("elek_notes_v1",JSON.stringify(state.notes));}catch(e){}}
+function hl(text,q){const t=esc(text);if(!q)return t;const eq=esc(q).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");try{return t.replace(new RegExp("("+eq+")","gi"),"<mark>$1</mark>")}catch(e){return t}}
+const dateFmt=ts=>new Date(ts).toLocaleDateString("ru-RU",{day:"numeric",month:"short"})+" · "+new Date(ts).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
+const starSVG='<svg viewBox="0 0 24 24"><path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
+const warnSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>';
+/* ---------- toast ---------- */
+function showToast(msg,act,cb){$("toastMsg").textContent=msg;const b=$("toastAct");b.textContent=act||"";b.hidden=!act;state.toastCb=cb||null;$("toast").classList.add("show");clearTimeout(state.toastTimer);state.toastTimer=setTimeout(hideToast,6000)}
+function hideToast(){$("toast").classList.remove("show");clearTimeout(state.toastTimer)}
+$("toastAct").addEventListener("click",()=>{const cb=state.toastCb;hideToast();if(cb)cb()});
+/* ---------- drawer ---------- */
+let lastFocus=null;
+function openDrawer(html){lastFocus=document.activeElement;$("sheet").innerHTML=html;$("drawer").classList.add("open");document.body.classList.add("lock");setTimeout(()=>{const f=$("sheet").querySelector("input,textarea,select,button");if(f)f.focus()},90)}
+function closeDrawer(){$("drawer").classList.remove("open");document.body.classList.remove("lock");state.editing=null;if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("drawer").classList.contains("open"))closeDrawer();if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-action='open-article']")){e.preventDefault();openArticle(e.target.dataset.id)}});
+/* ---------- render: home ---------- */
+function renderHome(){
+$("homeStats").innerHTML=`<div class="stat"><b>${ARTICLES.length}</b><span>материалов</span></div><div class="stat"><b>${state.favs.size}</b><span>в избранном</span></div><div class="stat"><b>${state.notes.length}</b><span>заметок</span></div>`;
+$("favCount").textContent=state.favs.size?state.favs.size+" шт":"";
+const favs=ARTICLES.filter(a=>state.favs.has(a.id));
+$("homeFavs").innerHTML=favs.length?favs.map(a=>`<div class="card art-mini" style="--cc:${cc(a.cat)}" data-action="open-article" data-id="${a.id}" tabindex="0" role="button"><span class="cat-chip small" style="--cc:${cc(a.cat)}">${a.cat}</span><h3>${esc(a.title)}</h3><p>${esc(a.ex)}</p></div>`).join(""):`<div class="card" style="flex:1;color:var(--muted);font-size:13px">Пока пусто. Отмечай материалы звёздочкой в справочнике.<br><br><button class="btn small ghost" data-action="goto" data-tab="ref">Открыть справочник</button></div>`;
+const recent=[...state.notes].sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,2);
+$("homeNotes").innerHTML=recent.length?recent.map(n=>`<div class="card note-card"><div class="note-top"><h3>${esc(n.title)}</h3><button class="icon-btn" data-action="note-edit" data-id="${n.id}" aria-label="Редактировать"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button></div><p class="note-body">${esc(n.body)}</p><div class="note-meta">${n.cat?`<span class="cat-chip small" style="--cc:${cc(n.cat)}">${n.cat}</span>`:""}<time>${dateFmt(n.updatedAt)}</time></div></div>`).join(""):`<div class="card" style="color:var(--muted);font-size:13px">Заметок нет.<br><br><button class="btn small" data-action="note-new">＋ Создать</button></div>`;
+const day=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0))/864e5);
+$("homeTip").textContent=TIPS[day%TIPS.length];
+renderQuiz();
+}
+function renderQuiz(){const q=QUIZ[state.quiz.i];$("homeQuiz").innerHTML=`<div class="q">${esc(q.q)}</div>`+q.o.map((o,i)=>`<button class="qopt" data-action="quiz-opt" data-i="${i}">${esc(o)}</button>`).join("")+`<div class="qexp" id="qexp" hidden>${esc(q.e)}</div><button class="btn small ghost" id="qnext" data-action="quiz-next" hidden>Следующий вопрос →</button>`}
+function answerQuiz(i){if(state.quiz.answered)return;state.quiz.answered=true;const q=QUIZ[state.quiz.i];const btns=$("homeQuiz").querySelectorAll(".qopt");btns.forEach((b,bi)=>{b.disabled=true;if(bi===q.a)b.classList.add("correct");else if(bi===i)b.classList.add("wrong")});$("qexp").hidden=false;$("qnext").hidden=false}
+function nextQuiz(){state.quiz.i=(state.quiz.i+1)%QUIZ.length;state.quiz.answered=false;renderQuiz()}
+/* ---------- render: reference ---------- */
+function renderRef(){
+const chips=[["all","Все"],["fav","★ Избранное"],...CATS.map(c=>[c,c])];
+$("refChips").innerHTML=chips.map(([v,l])=>`<button class="chip ${state.ref.cat===v?"on":""}" data-action="ref-cat" data-v="${v}">${l}</button>`).join("");
+let list=ARTICLES.filter(a=>{if(state.ref.cat==="fav"&&!state.favs.has(a.id))return false;if(state.ref.cat!=="all"&&state.ref.cat!=="fav"&&a.cat!==state.ref.cat)return false;if(state.ref.q){const q=state.ref.q.toLowerCase();const hay=(a.title+" "+a.ex+" "+a.tags.join(" ")+" "+a.body.map(b=>b.x||"").join(" ")).toLowerCase();if(!hay.includes(q))return false}return true});
+if(state.ref.sort==="az")list=[...list].sort((a,b)=>a.title.localeCompare(b.title,"ru"));
+if(state.ref.sort==="fav")list=[...list].sort((a,b)=>(state.favs.has(b.id)-state.favs.has(a.id)));
+$("refCount").textContent=list.length+" / "+ARTICLES.length;
+$("refList").innerHTML=list.length?list.map((a,i)=>`<article class="card art-card rise" style="--cc:${cc(a.cat)};--i:${Math.min(i,8)}" data-action="open-article" data-id="${a.id}" tabindex="0" role="button"><div class="art-top"><span class="cat-chip" style="--cc:${cc(a.cat)}">${a.cat}</span><button class="star ${state.favs.has(a.id)?"on":""}" data-action="fav" data-id="${a.id}" aria-label="В избранное">${starSVG}</button></div><h3>${hl(a.title,state.ref.q)}</h3><p>${hl(a.ex,state.ref.q)}</p><div class="tags">${a.tags.slice(0,4).map(t=>`<span class="tag">#${esc(t)}</span>`).join("")}</div></article>`).join(""):`<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6"/></svg><p>Ничего не найдено. Попробуй другой запрос или раздел.</p><button class="btn small ghost" data-action="clear-ref">Сбросить фильтры</button></div>`;
+}
+function blocksHTML(body){return body.map(b=>{if(b.t==="p")return`<p>${esc(b.x)}</p>`;if(b.t==="f")return`<div class="f">${esc(b.x)}</div>`;if(b.t==="warn")return`<div class="warn">${warnSVG}<span>${esc(b.x)}</span></div>`;if(b.t==="list")return`<ul>${b.x.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;if(b.t==="table")return`<div class="tbl-wrap"><table><thead><tr>${b.head.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${b.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;return""}).join("")}
+function openArticle(id){const a=ARTICLES.find(x=>x.id===id);if(!a)return;openDrawer(`<div class="d-head"><span class="cat-chip" style="--cc:${cc(a.cat)}">${a.cat}</span><div class="d-actions"><button class="star ${state.favs.has(a.id)?"on":""}" data-action="fav" data-id="${a.id}" data-fav-btn aria-label="В избранное">${starSVG}</button><button class="d-close" data-action="close-drawer" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div><h2 class="d-title">${esc(a.title)}</h2><div class="tags">${a.tags.map(t=>`<span class="tag">#${esc(t)}</span>`).join("")}</div><div class="blocks">${blocksHTML(a.body)}</div><div class="d-foot"><button class="btn ghost" data-action="copy-article" data-id="${a.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Скопировать</button><button class="btn" data-action="note-from" data-id="${a.id}">＋ Заметка</button></div>`)}
+function toggleFav(id){const had=state.favs.has(id);if(had){state.favs.delete(id);save();showToast("Убрано из избранного","Вернуть",()=>{state.favs.add(id);save();renderRef();renderHome();syncDrawerFav(id)})}else{state.favs.add(id);save();showToast("Добавлено в избранное")}renderRef();renderHome();syncDrawerFav(id)}
+function syncDrawerFav(id){const b=$("sheet").querySelector(`[data-fav-btn][data-id="${id}"]`);if(b)b.classList.toggle("on",state.favs.has(id))}
+/* ---------- render: notes ---------- */
+function renderNotes(){
+let list=state.notes.filter(n=>{if(!state.notesQ)return true;const q=state.notesQ.toLowerCase();return(n.title+" "+n.body).toLowerCase().includes(q)});
+if(state.notesSort==="new")list=[...list].sort((a,b)=>b.updatedAt-a.updatedAt);
+if(state.notesSort==="old")list=[...list].sort((a,b)=>a.updatedAt-b.updatedAt);
+if(state.notesSort==="az")list=[...list].sort((a,b)=>a.title.localeCompare(b.title,"ru"));
+$("noteCount").textContent=list.length+" / "+state.notes.length;
+$("noteList").innerHTML=list.length?list.map((n,i)=>`<div class="card note-card rise" style="--i:${Math.min(i,8)}"><div class="note-top"><h3>${hl(n.title,state.notesQ)}</h3><div class="note-actions"><button class="icon-btn" data-action="note-edit" data-id="${n.id}" aria-label="Редактировать"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="icon-btn del" data-action="note-del" data-id="${n.id}" aria-label="Удалить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></button></div></div><p class="note-body">${hl(n.body,state.notesQ)}</p><div class="note-meta">${n.cat?`<span class="cat-chip small" style="--cc:${cc(n.cat)}">${n.cat}</span>`:""}<time>${dateFmt(n.updatedAt)}</time></div></div>`).join(""):`<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><p>${state.notesQ?"По запросу ничего нет.":"Заметок пока нет — запиши замеры, материалы или задачи по объекту."}</p><button class="btn small" data-action="note-new">＋ Новая заметка</button></div>`;
+}
+function openNoteEditor(id,fromArticle){const n=id?state.notes.find(x=>x.id===id):null;const a=fromArticle?ARTICLES.find(x=>x.id===fromArticle):null;state.editing=n?n.id:null;const title=n?n.title:(a?a.title:"");const body=n?n.body:"";const cat=n?n.cat:(a?a.cat:"");openDrawer(`<div class="d-head"><h2 style="font-size:18px;font-weight:800">${n?"Редактировать":"Новая заметка"}</h2><button class="d-close" data-action="close-drawer" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="field"><label>Заголовок</label><input type="text" id="nTitle" value="${esc(title)}" placeholder="Напр.: Объект, кухня — розетки" maxlength="120"></div><div class="field"><label>Текст</label><textarea id="nBody" rows="6" placeholder="Замеры, материалы, что проверить…">${esc(body)}</textarea></div><div class="field"><label>Раздел</label><select id="nCat"><option value="">Без раздела</option>${CATS.map(c=>`<option ${cat===c?"selected":""}>${c}</option>`).join("")}</select></div><div class="d-foot"><button class="btn" data-action="note-save">Сохранить</button>${n?`<button class="btn ghost danger" data-action="note-del-edit">Удалить</button>`:""}</div>`)}
+function saveNote(){const t=$("nTitle").value.trim();if(!t){$("nTitle").classList.add("shake");$("nTitle").focus();setTimeout(()=>$("nTitle")&&$("nTitle").classList.remove("shake"),450);return}const body=$("nBody").value.trim(),cat=$("nCat").value,now=Date.now();if(state.editing){const n=state.notes.find(x=>x.id===state.editing);if(n){n.title=t;n.body=body;n.cat=cat;n.updatedAt=now}}else state.notes.push({id:uid(),title:t,body,cat,createdAt:now,updatedAt:now});save();closeDrawer();renderNotes();renderHome();showToast("Заметка сохранена")}
+function deleteNote(id){const idx=state.notes.findIndex(n=>n.id===id);if(idx<0)return;const item=state.notes[idx];state.notes.splice(idx,1);save();renderNotes();renderHome();showToast("Заметка удалена","Отменить",()=>{state.notes.splice(Math.min(idx,state.notes.length),0,item);save();renderNotes();renderHome()})}
+/* ---------- calculators ---------- */
+function paintRange(r){const min=+r.min,max=+r.max,v=+r.value;r.style.setProperty("--p",((v-min)/(max-min)*100)+"%")}
+function syncCalcInputs(c){const s=state[c];document.querySelectorAll(`input[data-calc="${c}"],select[data-calc="${c}"]`).forEach(el=>{const k=el.dataset.key;if(s[k]!==undefined){el.value=s[k];if(el.type==="range")paintRange(el)}});document.querySelectorAll(`[data-action="seg"][data-calc="${c}"]`).forEach(b=>b.classList.toggle("on",String(s[b.dataset.key])===b.dataset.v));document.querySelectorAll(`[data-action="cos"][data-calc="${c}"]`).forEach(b=>b.classList.toggle("on",+b.dataset.v===s.cos))}
+function compute(c){if(c==="cur")computeCur();else if(c==="drop")computeDrop();else if(c==="sec")computeSec();else if(c==="pow")computePow();else if(c==="amp")renderAmp()}
+function computeCur(){const s=state.cur,U=s.ph===1?230:400,k=s.ph===1?1:Math.sqrt(3);const I=s.p*1000/(k*U*s.cos);$("curPo").textContent=fmt(s.p,1)+" кВт";$("curCo").textContent=fmt(s.cos,2);$("curU").textContent=U+" В";$("curI").textContent=I>0?fmt(I,1):"0";$("curFormula").innerHTML=`${fmt(s.p,1)} кВт ÷ (${s.ph===3?"√3 · ":""}${U} В · ${fmt(s.cos,2)}) = <b>${fmt(I,1)} А</b>`;const b=STANDARDS.find(x=>x>=I-1e-9);$("curBreaker").textContent=I>0?(b?b+" А":"＞125 А"):"—";const row=AMP.cu.hide.find(r=>r[1]>=(b||I));$("curCable").textContent=I>0?(row?`ВВГнг-LS ${s.ph===1?3:5}×${row[0]}`:"＞35 мм²"):"—"}
+function computeDrop(){const s=state.drop,U=s.ph===1?230:400,rho=s.mat==="cu"?0.0175:0.028,k=s.ph===1?2:Math.sqrt(3);const dU=k*s.i*s.l*rho/s.s,pct=dU/U*100;$("dropIo").textContent=s.i+" А";$("dropLo").textContent=s.l+" м";$("dropU").textContent=U+" В";$("dropV").textContent=fmt(dU,1);$("dropPct").textContent=fmt(pct,1)+"%";$("dropFormula").innerHTML=`${s.ph===1?"2":"√3"} · ${s.i} А · ${s.l} м · ${rho} ÷ ${s.s} мм² = <b>${fmt(dU,1)} В (${fmt(pct,1)}%)</b>`;const v=$("dropVerdict");if(pct<=3){v.className="verdict ok";v.textContent="В норме (≤3%)"}else if(pct<=5){v.className="verdict warn";v.textContent="Допустимо, близко к пределу (≤5%)"}else{v.className="verdict danger";v.textContent="Превышение — увеличь сечение"}}
+function computeSec(){const s=state.sec,list=AMP[s.mat][s.lay],row=list.find(r=>r[1]>=s.i);$("secIo").textContent=s.i+" А";const v=$("secVerdict");if(row){$("secVal").innerHTML=row[0]+'<small>мм²</small>';$("secAmp").textContent=row[1]+" А";const b=[...STANDARDS].reverse().find(x=>x<=row[1]&&x>=s.i)||STANDARDS.find(x=>x>=s.i);$("secBreaker").textContent=b?b+" А":"—";$("secNote").textContent=`${s.mat==="cu"?"Медь":"Алюминий"}, ${s.lay==="open"?"открытая":"скрытая"} прокладка. Допустимый ток ${row[1]} А. Для длинных линий проверь падение напряжения.`;v.className="verdict ok";v.textContent="Подобрано по току"}else{$("secVal").textContent="＞35 мм²";$("secAmp").textContent="—";$("secBreaker").textContent="—";$("secNote").textContent="Ток больше табличного — нужно сечение >35 мм² или несколько параллельных линий.";v.className="verdict warn";v.textContent="Выход за таблицу"}}
+function computePow(){const s=state.pow,U=s.ph===1?230:400,k=s.ph===1?1:Math.sqrt(3);const P=k*U*s.i*s.cos/1000;$("powIo").textContent=s.i+" А";$("powCo").textContent=fmt(s.cos,2);$("powU").textContent=U+" В";$("powVal").textContent=fmt(P,2);$("powFormula").innerHTML=`${s.ph===3?"√3 · ":""}${U} В · ${s.i} А · ${fmt(s.cos,2)} ÷ 1000 = <b>${fmt(P,2)} кВт</b>`}
+function resetCalc(c){state[c]={...DEF[c]};syncCalcInputs(c);compute(c);showToast("Параметры сброшены")}
+async function copyText(s){try{await navigator.clipboard.writeText(s);return true}catch(e){const ta=document.createElement("textarea");ta.value=s;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}ta.remove();return ok}}
+function copyCalc(c){let t="";if(c==="cur"){const s=state.cur;t=`Ток: ${$("curI").textContent} А | ${s.p} кВт, ${s.ph}ф, cosφ ${s.cos} | автомат ${$("curBreaker").textContent}, кабель ${$("curCable").textContent}`}if(c==="drop")t=`Падение: ${$("dropV").textContent} В (${$("dropPct").textContent}) | ${state.drop.i} А, ${state.drop.l} м, ${state.drop.s} мм², ${state.drop.mat==="cu"?"Cu":"Al"}`;if(c==="sec")t=`Сечение: ${$("secVal").textContent} | ${state.sec.i} А, ${state.sec.mat==="cu"?"Cu":"Al"}, ${state.sec.lay==="open"?"открыто":"скрыто"} | автомат ${$("secBreaker").textContent}`;if(c==="pow")t=`Мощность: ${$("powVal").textContent} кВт | ${state.pow.i} А, ${state.pow.ph}ф, cosφ ${state.pow.cos}`;copyText(t).then(ok=>showToast(ok?"Скопировано":"Не удалось скопировать"))}
+function copyArticle(id){const a=ARTICLES.find(x=>x.id===id);if(!a)return;const t=a.title+"\n\n"+a.body.map(b=>b.t==="list"?b.x.map(x=>"• "+x).join("\n"):(b.x||"")).join("\n\n");copyText(t).then(ok=>showToast(ok?"Материал скопирован":"Не удалось скопировать"))}
+/* ---------- tables ---------- */
+function renderAmp(){const s=state.amp;let rows=AMP[s.mat][s.lay].map(r=>({s:r[0],a:r[1]}));if(s.q)rows=rows.filter(r=>String(r.s).includes(s.q.trim()));const sorters={"sec-asc":(a,b)=>a.s-b.s,"sec-desc":(a,b)=>b.s-a.s,"amp-asc":(a,b)=>a.a-b.a,"amp-desc":(a,b)=>b.a-a.a};rows.sort(sorters[s.sort]||sorters["sec-asc"]);$("ampBody").innerHTML=rows.length?rows.map(r=>`<tr><td class="num">${r.s}</td><td class="num hl">${r.a}</td><td class="num">${BRK_BY_SEC[r.s]||"—"} А</td><td style="color:var(--muted)">${USE_BY_SEC[r.s]||""}</td></tr>`).join(""):`<tr><td colspan="4" style="color:var(--muted);text-align:center;padding:20px">Нет такого сечения в таблице</td></tr>`}
+function buildStaticTables(){$("brkBody").innerHTML=BRK_ROWS.map(r=>`<tr><td class="num hl">${r[0]} А</td><td>${r[1]}</td><td style="color:var(--muted)">${r[2]}</td></tr>`).join("");$("colorBody").innerHTML=COLOR_ROWS.map(r=>`<tr><td class="num">${r[0]}</td><td>${r[1]}</td><td><span class="swatch ${r[3]==="pe"?"pe":""}" style="${r[3]!=="pe"?`background:${r[3]}`:""}"></span>${r[2]}</td></tr>`).join("");$("ipBody").innerHTML=IP_ROWS.map(r=>`<tr><td class="num hl">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td style="color:var(--muted)">${r[3]}</td></tr>`).join("")}
+/* ---------- navigation ---------- */
+const TABS=["home","ref","calc","tables","notes"];
+function switchTab(name){if(!TABS.includes(name))name="home";state.tab=name;TABS.forEach(t=>{$("panel-"+t).classList.toggle("active",t===name)});document.querySelectorAll(".d-item").forEach(b=>b.classList.toggle("on",b.dataset.tab===name));if(name==="home")renderHome();if(name==="ref")renderRef();if(name==="notes")renderNotes();if(name==="tables")renderAmp();window.scrollTo({top:0,behavior:"instant"in window?"instant":"auto"});try{history.replaceState(null,"","#"+name)}catch(e){}}
+function setCalcSub(sub){state.calcSub=sub;document.querySelectorAll("#calcSeg button").forEach(b=>b.classList.toggle("on",b.dataset.sub===sub));["cur","drop","sec","pow"].forEach(s=>$("calc-"+s).classList.toggle("active",s===sub));compute(sub)}
+function setTableSub(sub){state.tableSub=sub;document.querySelectorAll("[data-action='table-sub']").forEach(b=>b.classList.toggle("on",b.dataset.sub===sub));["amp","brk","color","ip"].forEach(s=>$("tbl-"+s).classList.toggle("active",s===sub));if(sub==="amp")renderAmp()}
+/* ---------- events ---------- */
+document.addEventListener("click",e=>{const t=e.target.closest("[data-action]");if(!t)return;const a=t.dataset.action;
+if(a==="tab")switchTab(t.dataset.tab);
+else if(a==="goto"){switchTab(t.dataset.tab);if(t.dataset.sub){t.dataset.tab==="calc"?setCalcSub(t.dataset.sub):setTableSub(t.dataset.sub)}if(t.dataset.cat){state.ref.cat=t.dataset.cat;renderRef()}}
+else if(a==="fav")toggleFav(t.dataset.id);
+else if(a==="open-article")openArticle(t.dataset.id);
+else if(a==="close-drawer")closeDrawer();
+else if(a==="ref-cat"){state.ref.cat=t.dataset.v;renderRef()}
+else if(a==="clear-ref"){state.ref.q="";state.ref.cat="all";$("refSearch").value="";renderRef()}
+else if(a==="note-new")openNoteEditor();
+else if(a==="note-edit")openNoteEditor(t.dataset.id);
+else if(a==="note-del")deleteNote(t.dataset.id);
+else if(a==="note-save")saveNote();
+else if(a==="note-del-edit"){const id=state.editing;closeDrawer();deleteNote(id)}
+else if(a==="note-from")openNoteEditor(null,t.dataset.id);
+else if(a==="install")install();
+else if(a==="calc-sub")setCalcSub(t.dataset.sub);
+else if(a==="table-sub")setTableSub(t.dataset.sub);
+else if(a==="seg"){const raw=t.dataset.v,num=Number(raw);state[t.dataset.calc][t.dataset.key]=(raw!==""&&!isNaN(num)&&String(num)===raw)?num:raw;document.querySelectorAll(`[data-group="${t.dataset.group}"]`).forEach(b=>b.classList.toggle("on",b===t));compute(t.dataset.calc)}
+else if(a==="cos"){state[t.dataset.calc].cos=+t.dataset.v;syncCalcInputs(t.dataset.calc);compute(t.dataset.calc)}
+else if(a==="reset")resetCalc(t.dataset.calc);
+else if(a==="copy")copyCalc(t.dataset.calc);
+else if(a==="copy-article")copyArticle(t.dataset.id);
+else if(a==="quiz-opt")answerQuiz(+t.dataset.i);
+else if(a==="quiz-next")nextQuiz();
+});
+document.addEventListener("input",e=>{const el=e.target;
+if(el.id==="refSearch"){state.ref.q=el.value;renderRef();return}
+if(el.id==="noteSearch"){state.notesQ=el.value;renderNotes();return}
+if(el.id==="ampSearch"){state.amp.q=el.value;renderAmp();return}
+if(el.dataset.calc&&el.dataset.key&&el.dataset.calc!=="amp"){const c=el.dataset.calc,k=el.dataset.key;let v=parseFloat(el.value);if(isNaN(v))return;const min=el.min!==""?+el.min:-Infinity,max=el.max!==""?+el.max:Infinity;v=Math.min(max,Math.max(min,v));state[c][k]=v;const twin=el.dataset.twin&&$(el.dataset.twin);if(twin){twin.value=v;if(twin.type==="range")paintRange(twin)}if(el.type==="range")paintRange(el);compute(c)}
+});
+document.addEventListener("change",e=>{const el=e.target;
+if(el.id==="refSort"){state.ref.sort=el.value;renderRef()}
+else if(el.id==="noteSort"){state.notesSort=el.value;renderNotes()}
+else if(el.id==="ampSort"){state.amp.sort=el.value;renderAmp()}
+else if(el.dataset.calc&&el.dataset.key){state[el.dataset.calc][el.dataset.key]=parseFloat(el.value);compute(el.dataset.calc)}
+});
+/* ---------- install / network / sw ---------- */
+let deferredPrompt=null;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const isStandalone=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e});
+function install(){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(()=>{deferredPrompt=null});return}
+const steps=isIOS?["Открой эту страницу в Safari.","Нажми «Поделиться» — квадрат со стрелкой вверх.","Выбери «На экран «Домой»» и подтверди.","Запускай с иконки — приложение работает офлайн."]:["Открой меню браузера (⋮ или адресная строка).","Выбери «Установить приложение» / «Добавить на главный экран».","Подтверди установку.","Приложение появится рядом с остальными и работает офлайн."];
+openDrawer(`<div class="d-head"><h2 style="font-size:18px;font-weight:800">Установить на телефон</h2><button class="d-close" data-action="close-drawer" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><p style="color:var(--muted);font-size:13.5px">Без App Store и без оплаты — как обычное приложение.</p><div class="steps">${steps.map((s,i)=>`<div class="step"><span class="n">${i+1}</span><p>${s}</p></div>`).join("")}</div>`)}
+function updateNet(){const on=navigator.onLine;const p=$("netPill");p.classList.toggle("warn",!on);$("netText").textContent=on?"Онлайн":(state.swReady?"Офлайн · кэш":"Офлайн")}
+window.addEventListener("online",updateNet);window.addEventListener("offline",updateNet);
+if("serviceWorker"in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").then(reg=>{state.swReady=true;updateNet();reg.addEventListener("updatefound",()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener("statechange",()=>{if(nw.state==="installed"&&navigator.serviceWorker.controller)showToast("Доступно обновление","Обновить",()=>{nw.postMessage("skip");location.reload()})})})}).catch(()=>{})})}
+/* ---------- icon (PNG for iOS home screen) ---------- */
+function makeIcon(size){const c=document.createElement("canvas");c.width=c.height=size;const x=c.getContext("2d");const r=size*.22;const rr=(a,b,w,h,rad)=>{x.beginPath();x.moveTo(a+rad,b);x.arcTo(a+w,b,a+w,b+h,rad);x.arcTo(a+w,b+h,a,b+h,rad);x.arcTo(a,b+h,a,b,rad);x.arcTo(a,b,a+w,b,rad);x.closePath()};rr(0,0,size,size,r);x.fillStyle="#0B0E14";x.fill();x.save();rr(0,0,size,size,r);x.clip();const band=size*.09;for(let i=-size;i<size*2;i+=size*.11){x.fillStyle="#FFB000";x.beginPath();x.moveTo(i,0);x.lineTo(i+size*.055,0);x.lineTo(i+size*.055-band,band);x.lineTo(i-band,band);x.closePath();x.fill();x.beginPath();x.moveTo(i,size-band);x.lineTo(i+size*.055,size-band);x.lineTo(i+size*.055-band,size);x.lineTo(i-band,size);x.closePath();x.fill()}x.restore();const g=x.createLinearGradient(0,0,size,size);g.addColorStop(0,"#FFD34D");g.addColorStop(1,"#E0762E");x.save();x.translate(size*.5,size*.5);x.scale(size/100,size/100);x.translate(-50,-50);x.shadowColor="rgba(255,176,0,.8)";x.shadowBlur=14;x.fillStyle=g;x.beginPath();x.moveTo(58,14);x.lineTo(24,58);x.lineTo(45,58);x.lineTo(38,88);x.lineTo(78,42);x.lineTo(54,42);x.closePath();x.fill();x.restore();return c.toDataURL("image/png")}
+try{$("appleIcon").href=makeIcon(180)}catch(e){}
+/* ---------- init ---------- */
+load();buildStaticTables();
+["cur","drop","sec","pow"].forEach(c=>{syncCalcInputs(c);compute(c)});
+document.querySelectorAll("input[type=range]").forEach(paintRange);
+renderHome();renderRef();renderNotes();renderAmp();
+if(isStandalone)$("installBtn").hidden=true;
+updateNet();
+const h=location.hash.replace("#","");switchTab(TABS.includes(h)?h:"home");
+</script>
+</body>
+</html>
